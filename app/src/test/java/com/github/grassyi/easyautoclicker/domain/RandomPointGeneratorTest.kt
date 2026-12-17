@@ -40,7 +40,7 @@ class RandomPointGeneratorTest {
     @Test
     fun `NONE range returns exact center point without perturbation`() {
         // Arrange
-        val action = Action(centerX = 321.5f, centerY = 654.5f, rangeType = RangeType.NONE)
+        val action = Action(centerX = 321.5f, centerY = 554.5f, rangeType = RangeType.NONE)
 
         // Act — 连续多次调用都应完全相同
         val first = generator.next(action)
@@ -48,7 +48,7 @@ class RandomPointGeneratorTest {
 
         // Assert
         assertEquals(321.5f, first.x, 0f)
-        assertEquals(654.5f, first.y, 0f)
+        assertEquals(554.5f, first.y, 0f)
         assertEquals(first.x, second.x, 0f)
         assertEquals(first.y, second.y, 0f)
     }

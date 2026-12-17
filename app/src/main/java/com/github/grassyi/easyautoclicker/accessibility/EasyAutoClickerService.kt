@@ -2,10 +2,12 @@ package com.github.grassyi.easyautoclicker.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.accessibilityservice.GestureDescription.StrokeDescription
+import android.content.Context
 import android.graphics.Path
 import android.graphics.PointF
-import android.graphics.StrokeDescription
 import android.os.Build
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import com.github.grassyi.easyautoclicker.AppContainer
 import com.github.grassyi.easyautoclicker.EasyAutoClickerApp
@@ -89,7 +91,8 @@ class EasyAutoClickerService : AccessibilityService() {
     /** 读取当前屏幕像素宽高，供随机落点 clamp 使用。 */
     fun getScreenSize(): Pair<Int, Int> {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val bounds = windowManager.currentWindowMetrics.bounds
+            val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val bounds = wm.currentWindowMetrics.bounds
             bounds.width() to bounds.height()
         } else {
             val metrics = resources.displayMetrics
