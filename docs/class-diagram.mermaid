@@ -1,0 +1,188 @@
+classDiagram
+    class Action {
+        +Long id
+        +ActionType type
+        +Float centerX
+        +Float centerY
+        +RangeType rangeType
+        +Float radius
+        +Float width
+        +Float height
+        +Long delayMs
+        +Boolean useRandomDelay
+        +Long delayMinMs
+        +Long delayMaxMs
+        +Long clickDurationMs
+        +Float swipeStartX
+        +Float swipeStartY
+        +Float swipeEndX
+        +Float swipeEndY
+        +Long swipeDurationMs
+        +copy() Action
+    }
+    class ActionType {
+        <<enumeration>>
+        SINGLE_CLICK
+        RANDOM_CLICK
+        SWIPE
+    }
+    class RangeType {
+        <<enumeration>>
+        NONE
+        CIRCLE
+        RECT
+    }
+    class RunState {
+        +Boolean running
+        +Int currentIndex
+        +Action? currentAction
+        +String? message
+    }
+    class ValidationResult {
+        +Boolean valid
+        +String? errorMessage
+    }
+    class ActionRepository {
+        -SharedPreferences prefs
+        -Gson gson
+        -MutableStateFlowOfActions _actions
+        +StateFlowOfActions actions
+        +loadActions() List~Action~
+        +saveActions(List~Action~) Unit
+        +upsert(Action) Unit
+        +delete(Long) Unit
+        +clear() Unit
+    }
+    class ActionValidator {
+        +validate(Action) ValidationResult
+    }
+    class DelayCalculator {
+        +computeDelay(Action) Long
+    }
+    class RandomPointGenerator {
+        +next(Action) PointF
+        +circlePoint(Float cx, Float cy, Float r) PointF
+        +rectPoint(Float cx, Float cy, Float w, Float h) PointF
+        +exactPoint(Float cx, Float cy) PointF
+    }
+    class GestureDispatcher {
+        -AccessibilityBridge bridge
+        +tap(Float x, Float y, Long durationMs) Boolean
+        +swipe(Float sx, Float sy, Float ex, Float ey, Long durationMs) Boolean
+        -dispatchGestures(Path, Long) Boolean
+    }
+    class ClickerController {
+        -ActionRepository repository
+        -GestureDispatcher dispatcher
+        -DelayCalculator delayCalculator
+        -RandomPointGenerator pointGenerator
+        -ClickerNotification notifier
+        -Job? runningJob
+        -MutableStateFlow~RunState~ _state
+        +StateFlow~RunState~ state
+        +start() Unit
+        +stop() Unit
+        +isRunning() Boolean
+        +onScreenOff() Unit
+        +onServiceDisconnected() Unit
+        -runLoop() Unit
+    }
+    class AccessibilityBridge {
+        -EasyAutoClickerService? service
+        +attach(EasyAutoClickerService) Unit
+        +detach(EasyAutoClickerService) Unit
+        +getService() EasyAutoClickerService?
+        +isConnected() Boolean
+    }
+    class EasyAutoClickerService {
+        -PickPointOverlay? overlay
+        +onServiceConnected() Unit
+        +onInterrupt() Unit
+        +onDestroy() Unit
+        +startForegroundNotification(RunState) Unit
+        +stopForegroundNotification() Unit
+        +openPickPointOverlay(Action, Function1~PointF~) Unit
+        +closePickPointOverlay() Unit
+        +dispatch(Path, Long) Boolean
+    }
+    class PickPointOverlay {
+        -WindowManager windowManager
+        -View rootView
+        -Action draft
+        -Function1~PointF~ onPicked
+        +show(EasyAutoClickerService, Action, Function1~PointF~) Unit
+        +hide() Unit
+        +updateRange(Action) Unit
+        +onTouchEvent(MotionEvent) Boolean
+        +onDraw(Canvas) Unit
+        +dispatchKeyEvent(KeyEvent) Boolean
+    }
+    class ClickerNotification {
+        -Context context
+        +createChannel() Unit
+        +build(RunState) Notification
+        +show(id, Notification) Unit
+        +cancel(id) Unit
+    }
+    class StopReceiver {
+        +onReceive(Context, Intent) Unit
+    }
+    class MainViewModel {
+        -ActionRepository repository
+        -ClickerController controller
+        -AccessibilityBridge bridge
+        +StateFlowOfActions actions
+        +StateFlow~RunState~ runState
+        +StateFlow~Boolean~ accessibilityEnabled
+        +addAction(ActionType) Unit
+        +updateAction(Action) Unit
+        +deleteAction(Long) Unit
+        +moveAction(Long, Int) Unit
+        +start() Boolean
+        +stop() Unit
+    }
+    class ActionEditorViewModel {
+        -ActionRepository repository
+        -ActionValidator validator
+        +MutableStateFlow~Action~ draft
+        +StateFlow~ValidationResult~ validation
+        +setType(ActionType) Unit
+        +setCenter(Float, Float) Unit
+        +setRange(RangeType, Float, Float) Unit
+        +setDelay(Boolean, Long, Long) Unit
+        +setDurations(Long, Long) Unit
+        +save() Boolean
+    }
+    class MainActivity {
+        +onCreate(Bundle) Unit
+    }
+    class AppNavigation {
+        +AppNavigation(...) Unit
+    }
+
+    Action "1" --> "1" ActionType
+    Action "1" --> "1" RangeType
+    RunState "1" o-- "0..1" Action
+    ActionRepository "1" o-- "0..*" Action
+    MainViewModel --> ActionRepository
+    MainViewModel --> ClickerController
+    MainViewModel --> AccessibilityBridge
+    ActionEditorViewModel --> ActionRepository
+    ActionEditorViewModel --> ActionValidator
+    ActionEditorViewModel ..> Action : 编辑草稿
+    ClickerController --> ActionRepository
+    ClickerController --> GestureDispatcher
+    ClickerController --> DelayCalculator
+    ClickerController --> RandomPointGenerator
+    ClickerController --> ClickerNotification
+    ClickerController "1" --> "0..*" Action : 按序执行
+    GestureDispatcher --> AccessibilityBridge
+    AccessibilityBridge --> EasyAutoClickerService
+    EasyAutoClickerService "1" --> "0..1" PickPointOverlay
+    EasyAutoClickerService --> ClickerController : 断开/销毁时 stop()
+    EasyAutoClickerService --> ClickerNotification : 前台通知
+    PickPointOverlay ..> Action : 取点/预览写回
+    StopReceiver --> ClickerController
+    MainActivity --> AppNavigation
+    AppNavigation --> MainViewModel
+    AppNavigation --> ActionEditorViewModel

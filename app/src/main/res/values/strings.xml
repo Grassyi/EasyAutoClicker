@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EasyAutoClicker</string>
+    <string name="accessibility_service_description">EasyAutoClicker 需要无障碍服务来模拟点击与滑动。本服务不读取任何屏幕内容或文字输入。</string>
+
+    <string name="status_ready">已就绪</string>
+    <string name="status_not_enabled">未开启</string>
+    <string name="status_running">运行中</string>
+    <string name="status_stopped">已停止</string>
+    <string name="status_label">无障碍服务</string>
+
+    <string name="permission_title">开启无障碍服务</string>
+    <string name="permission_desc">本应用通过系统无障碍服务模拟点击与滑动，无需 root。请在下一步的系统设置中找到「EasyAutoClicker」并开启它，然后返回本应用。</string>
+    <string name="permission_privacy">隐私承诺：本应用不联网、不上传、不采集任何屏幕内容或输入内容；无障碍服务仅用于派发点击与滑动手势。</string>
+    <string name="permission_go_settings">去系统设置开启</string>
+    <string name="permission_entered">已开启，进入主界面</string>
+    <string name="permission_refresh">重新检测</string>
+    <string name="permission_notification">开启通知权限（显示运行状态与停止按钮）</string>
+
+    <string name="add_action">添加动作</string>
+    <string name="start">开始</string>
+    <string name="stop">停止</string>
+    <string name="edit">编辑</string>
+    <string name="delete">删除</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
+    <string name="action_list_empty">还没有动作，点击下方「添加动作」开始编排。</string>
+    <string name="action_index">动作 %1$d</string>
+
+    <string name="action_type_click">点击</string>
+    <string name="action_type_random">随机点击</string>
+    <string name="action_type_swipe">滑动</string>
+    <string name="range_none">精确点</string>
+    <string name="range_circle">圆形范围</string>
+    <string name="range_rect">矩形范围</string>
+
+    <string name="action_summary_click">点击 (%1$d, %2$d)</string>
+    <string name="action_summary_random_circle">随机点击 圆心(%1$d, %2$d) 半径%3$d</string>
+    <string name="action_summary_random_rect">随机点击 中心(%1$d, %2$d) 范围%3$d×%4$d</string>
+    <string name="action_summary_swipe">滑动 (%1$d,%2$d)→(%3$d,%4$d)</string>
+
+    <string name="editor_title">编辑动作</string>
+    <string name="editor_new_title">添加动作</string>
+    <string name="label_action_type">动作类型</string>
+    <string name="hint_point">在屏幕上取点</string>
+    <string name="hint_pick_start">取起点</string>
+    <string name="hint_pick_end">取终点</string>
+    <string name="hint_tap_to_pick">轻触屏幕任意位置取点，按返回键取消。</string>
+    <string name="label_x">X 坐标（像素）</string>
+    <string name="label_y">Y 坐标（像素）</string>
+    <string name="label_range_type">范围类型</string>
+    <string name="label_radius">半径（像素）</string>
+    <string name="label_width">宽度（像素）</string>
+    <string name="label_height">高度（像素）</string>
+    <string name="label_delay">延时（毫秒）</string>
+    <string name="label_random_delay">随机延时</string>
+    <string name="label_delay_min">最小延时（毫秒）</string>
+    <string name="label_delay_max">最大延时（毫秒）</string>
+    <string name="label_click_duration">点击时长（毫秒）</string>
+    <string name="label_swipe_duration">滑动时长（毫秒）</string>
+    <string name="preview_hint">范围预览（示意）</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+
+    <string name="notification_channel_name">自动点击运行状态</string>
+    <string name="notification_title">EasyAutoClicker 正在运行</string>
+    <string name="notification_content_running">正在执行自动点击任务</string>
+    <string name="notification_content_action">正在执行第 %1$d 个动作：%2$s</string>
+    <string name="notification_open">打开应用</string>
+    <string name="notification_stop">停止</string>
+
+    <string name="error_no_actions">请先添加至少一个动作</string>
+    <string name="error_service_not_connected">请先开启无障碍服务</string>
+    <string name="error_invalid_action">动作参数不合法</string>
+    <string name="error_coordinate_negative">坐标不能为负数</string>
+    <string name="error_duration_positive">时长必须大于 0</string>
+    <string name="error_delay_negative">延时不能为负数</string>
+    <string name="error_delay_range">最大延时不能小于最小延时</string>
+    <string name="error_radius_negative">范围半径不能为负数</string>
+    <string name="error_size_negative">范围宽高不能为负数</string>
+    <string name="error_swipe_end">滑动终点坐标不能为负数</string>
+</resources>

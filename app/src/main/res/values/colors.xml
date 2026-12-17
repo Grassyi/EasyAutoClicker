@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#FF3F51B5</color>
+    <color name="primary_dark">#FF303F9F</color>
+    <color name="accent">#FFFF4081</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="on_surface">#FF1C1B1F</color>
+    <color name="range_preview">#553F51B5</color>
+    <color name="range_stroke">#FF3F51B5</color>
+    <color name="status_ok">#FF2E7D32</color>
+    <color name="status_warn">#FFF57C00</color>
+    <color name="error">#FFB3261E</color>
+</resources>

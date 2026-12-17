@@ -1,0 +1,90 @@
+sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant M as MainActivity/AppNavigation
+    participant VM as MainViewModel
+    participant C as ClickerController
+    participant R as ActionRepository
+    participant B as AccessibilityBridge
+    participant S as EasyAutoClickerService
+    participant D as GestureDispatcher
+    participant O as PickPointOverlay
+    participant N as ClickerNotification
+    participant SR as StopReceiver
+
+    %% ===== 阶段1：启动与授权 =====
+    U->>M: 打开 App
+    M->>VM: init / 观察 accessibilityEnabled
+    VM->>B: isConnected()
+    B-->>VM: false
+    VM-->>M: 展示 PermissionGuideScreen
+    U->>M: 点击「去开启」
+    M->>S: startActivity(ACTION_ACCESSIBILITY_SETTINGS)
+    U->>S: 在系统设置开启服务
+    S->>B: onServiceConnected() attach(this)
+    S->>N: createChannel() + startForeground(通知)
+    B-->>VM: isConnected() = true (onResume 重新查询)
+    M->>VM: 切换到 ActionListScreen
+
+    %% ===== 阶段2：新建动作 + 取点 =====
+    U->>M: 点击「+ 添加动作」
+    M->>VM: addAction(SINGLE_CLICK)
+    VM->>R: upsert(新 Action)
+    R-->>VM: actions StateFlow 更新
+    U->>M: 进入编辑页, 点击「在屏幕上取点」
+    M->>S: openPickPointOverlay(draft, callback)
+    S->>O: show(service, draft, onPicked)
+    O->>O: onDraw 画半透明圆/矩形预览
+    U->>O: 触摸屏幕 (x,y)
+    O->>O: onTouchEvent 捕获坐标 / invalidate 实时重绘
+    U->>O: 点击确定 / 按返回键
+    O->>S: callback(PointF) / 取消
+    S->>O: hide()
+    O-->>M: 坐标写回 draft
+    U->>M: 调整范围滑块 + 保存
+    M->>VM: ActionEditorViewModel.save()
+    VM->>VM: validator.validate(draft)
+    VM->>R: upsert(draft)
+    R-->>VM: actions 更新
+
+    %% ===== 阶段3：启动任务与执行循环 =====
+    U->>M: 点击「开始」
+    M->>VM: start()
+    VM->>C: start()
+    C->>C: 校验 actions 非空 / 全部 valid / bridge.isConnected()
+    C->>N: build(RunState) + startForeground
+    loop 每个动作 (i = 0..n-1 循环)
+        C->>C: computeDelay(action[i]) → delayMs
+        C->>C: delay(delayMs) 可中断等待
+        alt 收到 stop() 或 job 取消
+            C->>C: 抛出 CancellationException → 退出循环
+        end
+        C->>B: isConnected()
+        alt 单击 / 随机点击
+            C->>D: pointGenerator.next(action) → tap(x,y,clickDurationMs)
+            D->>S: service.dispatchGesture(Path, StrokeDescription)
+            S-->>D: boolean (提交成功)
+        else 滑动
+            C->>D: swipe(sx,sy,ex,ey,swipeDurationMs)
+            D->>S: service.dispatchGesture(Path, StrokeDescription)
+        end
+        C->>C: state = RunState(running, i, action[i])
+        C->>N: show(更新通知: 当前动作序号/类型)
+        C->>C: i = (i+1) % n
+    end
+
+    %% ===== 阶段4：停止 / 异常收口 =====
+    alt 用户点击 App 内「停止」
+        U->>M: 点击「停止」
+        M->>VM: stop()
+        VM->>C: stop()
+    else 用户点击通知「停止」
+        U->>N: 点击停止 PendingIntent
+        N->>SR: onReceive
+        SR->>C: stop()
+    else 服务被系统关闭 / 息屏
+        S->>C: onInterrupt()/onDestroy()/onScreenOff() → stop()
+    end
+    C->>C: runningJob.cancel() → running=false
+    C->>N: stopForeground + cancel(通知)
+    C-->>VM: state 更新 → UI 显示「已停止」
